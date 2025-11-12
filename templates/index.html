@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <title>RSA Demo - علی‌اکبر جوانمرد</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(to bottom, #e4f1ff, #f8fbff);
+            color: #003366;
+            text-align: center;
+            padding: 15px;
+            margin: 0;
+        }
+
+        h2 {
+            color: #002855;
+            background-color: #ffffffcc;
+            display: inline-block;
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px #aac3e6;
+        }
+
+        form {
+            background-color: #ffffff;
+            padding: 15px;
+            margin: 10px auto;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #d0e4ff;
+            max-width: 380px;
+        }
+
+        input, textarea, select {
+            width: 90%;
+            padding: 10px;
+            margin: 8px;
+            border: 1px solid #003366;
+            border-radius: 6px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .btn {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        .result {
+            margin: 15px auto;
+            background-color: #f0f6ff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 8px #bcd0f5;
+            max-width: 380px;
+        }
+
+        .key_pair {
+            margin: 10px auto;
+            padding: 10px;
+            background-color: #eef5ff;
+            border-radius: 8px;
+            box-shadow: 0 0 5px #ccdffe;
+        }
+
+        .key_pair label {
+            display: block;
+            color: #003366;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .hint {
+            font-size: 13px;
+            color: #444;
+        }
+
+        .copy-btn {
+            display: block;
+            width: 85%;
+            margin: 6px auto;
+            padding: 6px;
+            background-color: #00b894;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .copy-btn:hover {
+            background-color: #009874;
+        }
+
+        @media (max-width: 600px) {
+            h2 { font-size: 20px; }
+            form, .result { width: 95%; }
+            input, select { font-size: 14px; }
+            .copy-btn { width: 90%; font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+
+    <h2>🔐 RSA رمزنگاری و رمزگشایی</h2>
+
+    <form action="/encrypt" method="post">
+        <h3>رمزنگاری (Encryption)</h3>
+        <input type="text" name="plaintext" placeholder="متن ساده (Plaintext)" required><br>
+        
+        <label>عدد اول p:</label><br>
+        <select name="p" required>
+            <option value="">-- انتخاب عدد اول پیشنهادی --</option>
+            <option value="53">53</option>
+            <option value="59">59</option>
+            <option value="61">61 ✅</option>
+            <option value="67">67</option>
+            <option value="71">71</option>
+            <option value="73">73</option>
+            <option value="79">79</option>
+            <option value="83">83</option>
+            <option value="89">89</option>
+        </select><br>
+
+        <label>عدد اول q:</label><br>
+        <select name="q" required>
+            <option value="">-- انتخاب عدد اول پیشنهادی --</option>
+            <option value="53">53</option>
+            <option value="59">59</option>
+            <option value="61">61</option>
+            <option value="67">67 ✅</option>
+            <option value="71">71</option>
+            <option value="73">73</option>
+            <option value="79">79</option>
+            <option value="83">83</option>
+            <option value="89">89</option>
+        </select><br>
+
+        <p class="hint">🔹 برای نتیجه خوانا در رمزگشایی، عددهای اول بالای 50 انتخاب کنید</p>
+
+        <button type="submit" class="btn">رمز کن</button>
+    </form>
+
+    {% if public_key %}
+    <div class="result">
+        <h4>🔑 کلید عمومی (Public Key):</h4>
+        <div class="key_pair">
+            <label>e:</label>
+            <input id="e_value" type="text" readonly value="{{ public_key[0] }}">
+            <button class="copy-btn" onclick="copyValue('e_value')">📋 کپی e</button>
+            <label>n:</label>
+            <input id="n_value" type="text" readonly value="{{ public_key[1] }}">
+            <button class="copy-btn" onclick="copyValue('n_value')">📋 کپی n</button>
+        </div>
+
+        <h4>🔒 کلید خصوصی (Private Key):</h4>
+        <div class="key_pair">
+            <label>d:</label>
+            <input id="d_value" type="text" readonly value="{{ private_key[0] }}">
+            <button class="copy-btn" onclick="copyValue('d_value')">📋 کپی d</button>
+            <label>n:</label>
+            <input id="n_value_private" type="text" readonly value="{{ private_key[1] }}">
+            <button class="copy-btn" onclick="copyValue('n_value_private')">📋 کپی n</button>
+        </div>
+
+        <h4>🧩 متن رمز شده (Ciphertext - Base64):</h4>
+        <textarea id="ciphertext_value" readonly style="width:90%; height:60px;">{{ ciphertext }}</textarea><br>
+        <button class="copy-btn" onclick="copyValue('ciphertext_value')">📋 کپی متن رمز</button>
+    </div>
+    {% endif %}
+
+    <hr>
+
+    <form action="/decrypt" method="post">
+        <h3>رمزگشایی (Decryption)</h3>
+        <input type="text" name="ciphertext" placeholder="متن رمز شده (Base64)" required><br>
+        <input type="number" name="d" placeholder="کلید خصوصی d" required><br>
+        <input type="number" name="n" placeholder="عدد n" required><br>
+        <button type="submit" class="btn">رمزگشایی کن</button>
+    </form>
+
+    {% if decrypted_text %}
+    <div class="result">
+        <h4>📜 نتیجه رمزگشایی:</h4>
+        <p>{{ decrypted_text }}</p>
+    </div>
+    {% endif %}
+
+    <script>
+        // تابع کپی دقیق مقدار در موبایل و دسکتاپ
+        function copyValue(elementId) {
+            const input = document.getElementById(elementId);
+            input.select();
+            input.setSelectionRange(0, 99999); // for mobile devices
+            navigator.clipboard.writeText(input.value).then(() => {
+                alert("✅ مقدار کپی شد: " + input.value);
+            });
+        }
+    </script>
+</body>
+</html>
